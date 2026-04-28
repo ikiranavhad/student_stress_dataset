@@ -2,36 +2,22 @@ import streamlit as st
 import pickle
 import numpy as np
 
-# Load model
 model = pickle.load(open("model.pkl", "rb"))
 
-# Title
-st.title("ML Model Prediction App")
+st.title("Prediction App")
 
-st.write("Enter input values to get prediction")
+# Inputs (now 5 features)
+age = st.number_input("Age", min_value=0)
+salary = st.number_input("Salary", min_value=0)
+gender = st.selectbox("Gender", ["Male", "Female"])
+experience = st.number_input("Experience (years)", min_value=0)
+city = st.selectbox("City", ["Urban", "Rural"])
 
-# Example inputs (edit based on your model features)
-age = st.number_input("Enter Age", min_value=0, max_value=100, step=1)
-salary = st.number_input("Enter Salary", min_value=0)
+# Convert categorical to numeric
+gender_val = 1 if gender == "Male" else 0
+city_val = 1 if city == "Urban" else 0
 
-# Gender input (fixed issue: no negative input)
-gender = st.selectbox("Select Gender", ["Male", "Female"])
-
-# Convert gender to numeric
-if gender == "Male":
-    gender_val = 1
-else:
-    gender_val = 0
-
-# Prediction button
 if st.button("Predict"):
-    try:
-        # Input array (adjust order according to your model)
-        input_data = np.array([[age, salary, gender_val]])
-
-        prediction = model.predict(input_data)
-
-        st.success(f"Prediction: {prediction[0]}")
-
-    except Exception as e:
-        st.error(f"Error: {e}")
+    input_data = np.array([[age, salary, gender_val, experience, city_val]])
+    prediction = model.predict(input_data)
+    st.success(f"Prediction: {prediction[0]}")
